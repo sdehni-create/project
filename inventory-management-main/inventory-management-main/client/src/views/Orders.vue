@@ -74,6 +74,38 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ submittedOrders.length }})</h3>
+        </div>
+        <div v-if="submittedError" class="error">{{ submittedError }}</div>
+        <div v-else-if="submittedOrders.length === 0" class="empty-state">{{ t('orders.submitted.empty') }}</div>
+        <div v-else class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t('orders.submitted.orderNumber') }}</th>
+                <th>{{ t('orders.submitted.items') }}</th>
+                <th>{{ t('orders.submitted.total') }}</th>
+                <th>{{ t('orders.submitted.submittedDate') }}</th>
+                <th>{{ t('orders.submitted.leadTime') }}</th>
+                <th>{{ t('orders.submitted.expectedDelivery') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in submittedOrders" :key="order.id">
+                <td><strong>{{ order.order_number }}</strong></td>
+                <td>{{ summarizeItems(order.items) }}</td>
+                <td><strong>{{ formatCurrencyWithDecimals(order.total_cost, currentCurrency, 2) }}</strong></td>
+                <td>{{ formatSafeDate(order.submitted_date) }}</td>
+                <td>{{ order.lead_time_days }}</td>
+                <td>{{ formatSafeDate(order.expected_delivery) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -83,6 +115,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +128,10 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    // Submitted restocking orders: separate state so a failure here never
+    // affects the main orders table or its error state
+    const submittedOrders = ref([])
+    const submittedError = ref(null)
 
     // Use shared filters
     const {
@@ -153,13 +190,44 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    // Global filters do not apply to restocking orders, so load once on mount
+    const loadSubmittedOrders = async () => {
+      try {
+        submittedOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        submittedError.value = t('orders.submitted.loadFailed')
+        console.error('Failed to load submitted orders:', err)
+      }
+    }
+
+    // Guard against missing/invalid dates, which would render "Invalid Date"
+    const formatSafeDate = (dateString) => {
+      if (!dateString || isNaN(new Date(dateString).getTime())) return '-'
+      return formatDate(dateString)
+    }
+
+    // "SKU x qty, SKU x qty" summary
+    const summarizeItems = (items) => {
+      if (!items || items.length === 0) return '-'
+      return items.map(i => `${i.item_sku} x ${i.quantity}`).join(', ')
+    }
+
+    onMounted(() => {
+      loadOrders()
+      loadSubmittedOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      currentCurrency,
+      formatCurrencyWithDecimals,
+      submittedOrders,
+      submittedError,
+      formatSafeDate,
+      summarizeItems,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -172,6 +240,13 @@ export default {
 </script>
 
 <style scoped>
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #64748b;
+  font-size: 0.938rem;
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
