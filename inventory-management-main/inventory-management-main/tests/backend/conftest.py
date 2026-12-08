@@ -11,7 +11,14 @@ from fastapi.testclient import TestClient
 server_path = Path(__file__).parent.parent.parent / "server"
 sys.path.insert(0, str(server_path))
 
-from main import app
+from main import app, restock_orders
+
+
+@pytest.fixture(autouse=True)
+def clear_restock_orders():
+    """Submitted restock orders live in a module-level list shared across
+    tests, so empty it before each test to keep tests independent."""
+    restock_orders.clear()
 
 
 @pytest.fixture

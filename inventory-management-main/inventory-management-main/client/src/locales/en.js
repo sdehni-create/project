@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,17 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No submitted restocking orders',
+      orderNumber: 'Order Number',
+      items: 'Items',
+      total: 'Total',
+      submittedDate: 'Submitted',
+      leadTime: 'Lead Time (Days)',
+      expectedDelivery: 'Expected Delivery',
+      loadFailed: 'Failed to load submitted orders'
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -189,6 +201,38 @@ export default {
   },
 
   // Filters
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a restocking order within your budget',
+    budget: 'Budget',
+    budgetMax: 'Max',
+    recommendations: 'Recommended Items',
+    noRecommendations: 'No restocking recommendations for this budget',
+    partial: 'Partial',
+    partialHint: 'Quantity is limited by the budget',
+    table: {
+      include: 'Include',
+      sku: 'SKU',
+      itemName: 'Item',
+      quantity: 'Quantity',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time (Days)'
+    },
+    summary: {
+      selectedTotal: 'Selected Total',
+      remainingBudget: 'Remaining Budget',
+      longestLeadTime: 'Longest Lead Time',
+      days: '{count} days'
+    },
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    orderPlaced: 'Order {orderNumber} placed. Lead time: {days} days.',
+    orderFailed: 'Failed to place order',
+    loadFailed: 'Failed to load restocking recommendations'
+  },
+
   filters: {
     timePeriod: 'Time Period',
     location: 'Location',
